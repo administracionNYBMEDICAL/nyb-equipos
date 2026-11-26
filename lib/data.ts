@@ -860,3 +860,8 @@ export async function getPublicDocument(token: string, id: string): Promise<Publ
   if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[A-Za-z0-9_-]{6,64}$/.test(token)) return null;
   return asAnon(async (tx) => (await tx.query("select * from public_document($1, $2)", [token, id])).rows[0] ?? null);
 }
+
+/** Consulta mínima a la base (la usa el despertador diario para que Supabase no pause el proyecto). */
+export async function pingDatabase(): Promise<void> {
+  await asAnon((tx) => tx.query("select public_equipment_card($1)", ["keepalive"]));
+}
