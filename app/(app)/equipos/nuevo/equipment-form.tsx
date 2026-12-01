@@ -14,6 +14,7 @@ export function EquipmentForm({
   clients,
   sites,
   types,
+  contacts = [],
   initial = {},
   action = createEquipmentAction,
   mode = "create",
@@ -22,6 +23,7 @@ export function EquipmentForm({
   clients: string[];
   sites: string[];
   types: string[];
+  contacts?: string[];
   initial?: Record<string, string>;
   action?: Action;
   mode?: "create" | "edit";
@@ -32,7 +34,7 @@ export function EquipmentForm({
   return (
     <Inner
       key={state.stamp ?? 0}
-      {...{ state, formAction, pending, clients, sites, types, mode, cancelHref }}
+      {...{ state, formAction, pending, clients, sites, types, contacts, mode, cancelHref }}
       v={{ ...initial, ...(state.values ?? {}) }}
     />
   );
@@ -45,6 +47,7 @@ function Inner({
   clients,
   sites,
   types,
+  contacts,
   mode,
   cancelHref,
   v,
@@ -55,6 +58,7 @@ function Inner({
   clients: string[];
   sites: string[];
   types: string[];
+  contacts: string[];
   mode: "create" | "edit";
   cancelHref: string;
   v: Record<string, string>;
@@ -157,6 +161,16 @@ function Inner({
                 <option key={s} value={s} />
               ))}
             </datalist>
+          </Field>
+          <Field label="Contacto responsable" htmlFor="contactName" hint="La persona del cliente a cargo de este equipo (ej.: quién de compras lo mandó)." error={err.contactName} className="sm:col-span-2">
+            <Input id="contactName" name="contactName" list="contacts" autoComplete="off" defaultValue={v.contactName} {...a11y("contactName")} />
+            <datalist id="contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
+          </Field>
+          <Field label="Teléfono del contacto" htmlFor="contactPhone" error={err.contactPhone}>
+            <Input id="contactPhone" name="contactPhone" type="tel" inputMode="tel" autoComplete="off" defaultValue={v.contactPhone} {...a11y("contactPhone")} />
+          </Field>
+          <Field label="Mail del contacto" htmlFor="contactEmail" error={err.contactEmail}>
+            <Input id="contactEmail" name="contactEmail" type="email" inputMode="email" autoComplete="off" defaultValue={v.contactEmail} {...a11y("contactEmail")} />
           </Field>
           <Field label="Notas internas" htmlFor="notes" error={err.notes} className="sm:col-span-2">
             <Textarea id="notes" name="notes" rows={2} defaultValue={v.notes} {...a11y("notes")} />

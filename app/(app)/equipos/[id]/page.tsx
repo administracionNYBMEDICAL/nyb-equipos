@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactInfo } from "@/components/contact-info";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FileText, Monitor, Pencil, Wrench } from "lucide-react";
@@ -204,6 +205,7 @@ export default async function EquipmentPage({ params, searchParams }: PageProps<
                 <Row label="Serial"><span className="mono">{e.serial ?? "—"}</span></Row>
                 <Row label="Cliente">{e.client_name ?? "Equipo propio de NYB"}</Row>
                 <Row label="Hospital / sector">{joinPlaces(e.site_name, e.sector) || "—"}</Row>
+                <Row label="Contacto responsable"><ContactInfo name={e.contact_name} phone={e.contact_phone} email={e.contact_email} /></Row>
                 <Row label="Nº de patrimonio">{e.asset_number ?? "—"}</Row>
                 <Row label="Condición">{e.condition ? CONDITION[e.condition] : "—"}</Row>
                 <Row label="Clase de riesgo">{e.classification ?? "—"}</Row>

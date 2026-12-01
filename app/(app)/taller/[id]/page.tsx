@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactInfo } from "@/components/contact-info";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
@@ -55,6 +56,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ta
           <dl>
             <Row label="Cliente">{o.client_name}</Row>
             <Row label="Hospital / sector">{[o.site_name, o.sector].filter(Boolean).join(" · ") || "—"}</Row>
+            <Row label="Contacto responsable"><ContactInfo name={o.contact_name} phone={o.contact_phone} email={o.contact_email} /></Row>
             <Row label="Fecha de ingreso">{fmtDate(o.received_at)}</Row>
             <Row label="Remito de retiro">{o.pickup_remito ?? "—"}</Row>
             <Row label="Falla / motivo">{o.reported_fault ?? "—"}</Row>

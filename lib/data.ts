@@ -77,6 +77,9 @@ export type EquipmentDetail = EquipmentRow & {
   condition: "propio" | "comodato" | "alquiler" | null;
   classification: string | null;
   notes: string | null;
+  contact_name: string | null;
+  contact_phone: string | null;
+  contact_email: string | null;
   owner: "cliente" | "nyb";
   created_at: string;
   has_photo: boolean;
@@ -184,6 +187,15 @@ export async function listEquipmentTypes(uid: string): Promise<string[]> {
   );
 }
 
+/** Contactos ya cargados, para sugerirlos al escribir. */
+export async function listContactNames(uid: string): Promise<string[]> {
+  return asUser(uid, async (tx) =>
+    (await tx.query("select distinct contact_name from equipment where contact_name is not null order by 1")).rows.map(
+      (r) => r.contact_name,
+    ),
+  );
+}
+
 export async function listStaff(uid: string): Promise<{ id: string; full_name: string }[]> {
   return asUser(
     uid,
@@ -239,6 +251,9 @@ export type NewEquipment = {
   clientName: string;
   siteName?: string;
   sector?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
   equipmentType: string;
   brand?: string;
   model?: string;
@@ -261,8 +276,9 @@ export async function createEquipment(uid: string, input: NewEquipment): Promise
     const siteId = blank(input.siteName) ? await resolveSite(tx, clientId, input.siteName!) : null;
     const r = await tx.query(
       `insert into equipment (client_id, site_id, sector, equipment_type, brand, model, serial, asset_number, umdns_code, notes,
-                              condition, classification, manufactured_on, purchased_on, warranty_until)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning id, code`,
+                              condition, classification, manufactured_on, purchased_on, warranty_until,
+                              contact_name, contact_phone, contact_email)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) returning id, code`,
       [
         clientId,
         siteId,
@@ -279,6 +295,9 @@ export async function createEquipment(uid: string, input: NewEquipment): Promise
         blank(input.manufacturedOn),
         blank(input.purchasedOn),
         blank(input.warrantyUntil),
+        blank(input.contactName),
+        blank(input.contactPhone),
+        blank(input.contactEmail),
       ],
     );
     return r.rows[0];
@@ -293,7 +312,8 @@ export async function updateEquipment(uid: string, id: string, input: NewEquipme
     const r = await tx.query(
       `update equipment set client_id = $2, site_id = $3, sector = $4, equipment_type = $5, brand = $6, model = $7,
               serial = $8, asset_number = $9, umdns_code = $10, notes = $11, condition = $12, classification = $13,
-              manufactured_on = $14, purchased_on = $15, warranty_until = $16
+              manufactured_on = $14, purchased_on = $15, warranty_until = $16,
+              contact_name = $17, contact_phone = $18, contact_email = $19
         where id = $1`,
       [
         id,
@@ -312,6 +332,9 @@ export async function updateEquipment(uid: string, id: string, input: NewEquipme
         blank(input.manufacturedOn),
         blank(input.purchasedOn),
         blank(input.warrantyUntil),
+        blank(input.contactName),
+        blank(input.contactPhone),
+        blank(input.contactEmail),
       ],
     );
     if (r.rowCount === 0) throw new Error("Equipo inexistente");
@@ -588,13 +611,14 @@ export async function updateRepairIntake(uid: string, id: string, u: IntakeUpdat
 export async function getRepairOrder(
   uid: string,
   id: string,
-): Promise<(RepairOrder & { code: string; equipment_type: string; brand: string | null; model: string | null; serial: string | null; site_name: string | null; sector: string | null }) | null> {
+): Promise<(RepairOrder & { code: string; equipment_type: string; brand: string | null; model: string | null; serial: string | null; site_name: string | null; sector: string | null; contact_name: string | null; contact_phone: string | null; contact_email: string | null }) | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   return asUser(uid, async (tx) => {
     const r = await tx.query(
       `select ro.*, ro.budget_cents::text, ro.cost_cents::text, c.name as client_name,
               coalesce(st.full_name, ro.technician_name) as technician_name,
-              e.code, e.equipment_type, e.brand, e.model, e.serial, e.sector, s.name as site_name
+              e.code, e.equipment_type, e.brand, e.model, e.serial, e.sector, s.name as site_name,
+              e.contact_name, e.contact_phone, e.contact_email
          from repair_orders ro
          join clients c on c.id = ro.client_id
          join equipment e on e.id = ro.equipment_id
